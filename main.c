@@ -177,17 +177,35 @@ static bool sc64_aux_init(void) {
 /* ============================================================================
  * Main
  * ========================================================================== */
+/* ============================================================================
+ * Main
+ * ========================================================================== */
+#define MAX_X                24   /* 64-col console minus 39-char longest line */
+#define MAX_Y                23   /* 28-row console minus 3 text lines         */
+#define MOVE_INTERVAL_FRAMES 30   /* Move once every ~0.5 seconds              */
+
+static void draw_status(int x, int y, bool has_sc64) {
+    console_clear();
+    for (int i = 0; i < y; i++) {
+        printf("\n");
+    }
+    printf("%*sJoeTJ's SC64 AUX Reboot ROM\n", x, "");
+    printf("%*sSummerCart64 detected: %s\n", x, "", has_sc64 ? "YES" : "NO");
+    printf("%*sRun: sc64deployer upload --reboot <ROM>\n", x, "");
+    console_render();
+}
+
 int main(void) {
     console_init();
-    console_set_render_mode(RENDER_AUTOMATIC);
+    console_set_render_mode(RENDER_MANUAL);
     debug_init_usblog();
 
     bool has_sc64 = sc64_aux_init();
-
-    printf("JoeTJ's SC64 AUX Reboot ROM\n");
-    printf("SummerCart64 detected: %s\n", has_sc64 ? "YES" : "NO");
-    printf("Run: sc64deployer upload --reboot <ROM>\n");
     debugf("Booted! SC64=%d\n", has_sc64);
+
+    int x = 0, y = 0;
+    int dx = 1, dy = 1;
+    draw_status(x, y, has_sc64);
 
     uint32_t frame = 0;
     while (1) {
@@ -197,7 +215,23 @@ int main(void) {
             continue;
         }
 
-        if ((frame++ % 60) == 0) {
+        frame++;
+
+        if ((frame % MOVE_INTERVAL_FRAMES) == 0) {
+            x += dx;
+            y += dy;
+
+            if (x <= 0 || x >= MAX_X) {
+                dx = -dx;
+            }
+            if (y <= 0 || y >= MAX_Y) {
+                dy = -dy;
+            }
+
+            draw_status(x, y, has_sc64);
+        }
+
+        if ((frame % 60) == 0) {
             debugf("Alive: %lu s\n", (unsigned long)(frame / 60));
         }
 
