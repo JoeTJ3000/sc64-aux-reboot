@@ -1,0 +1,21 @@
+# Build directory (object files, .elf, .d, etc.)
+build/
+
+# Built N64 ROMs and binaries
+*.z64
+*.v64
+*.n64
+*.elf
+*.dfs
+*.map
+
+# Compiled C artifacts (in case anything builds outside build/)
+*.o
+*.d
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db
+*~
+*.swp
